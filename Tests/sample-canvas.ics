@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instructure//Canvas//EN
+X-WR-CALNAME:Student Calendar
+BEGIN:VEVENT
+DTEND:20261121T045900Z
+DTSTART:20261121T045900Z
+SUMMARY:Homework 4: Graph Algorithms [CIS 1210 001 Fall 2026]
+UID:event-assignment-123456
+URL;VALUE=URI:https://canvas.example.edu/courses/111/assignments/123456
+DESCRIPTION:Implement BFS and DFS\, then analyze runtime.\nSubmit as a 
+ PDF.
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261125
+DTEND;VALUE=DATE:20261126
+SUMMARY:Reading Response 7 [WRIT 0020 304]
+UID:event-assignment-777
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261118T103000
+DTEND;TZID=America/New_York:20261118T120000
+SUMMARY:Midterm Review Session [BIOL 1101]
+UID:event-calendar-event-9988
+END:VEVENT
+END:VCALENDAR

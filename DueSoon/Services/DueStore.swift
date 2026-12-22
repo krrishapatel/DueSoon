@@ -22,7 +22,7 @@ final class DueStore {
         } else {
             state = SharedStorage.load()
         }
-        if args.contains("-pro") { state.isPro = true }
+        if args.contains("-pro") { state.subscribed = true }
     }
 
     func update(rescheduleReminders: Bool = false, _ change: (inout AppState) -> Void) {
@@ -131,21 +131,21 @@ final class DueStore {
         update(rescheduleReminders: true) { $0.reminderOffsets = Array(Set(offsets)).sorted(by: >) }
     }
 
-    func setPro(_ isPro: Bool) {
-        guard state.isPro != isPro else { return }
+    func setSubscribed(_ subscribed: Bool) {
+        guard state.subscribed != subscribed else { return }
         update(rescheduleReminders: true) { s in
-            s.isPro = isPro
-            if !isPro && s.reminderOffsets.count > Self.freeReminderLimit {
+            s.subscribed = subscribed
+            if !s.isPro && s.reminderOffsets.count > Self.freeReminderLimit {
                 s.reminderOffsets = Array(s.reminderOffsets.prefix(Self.freeReminderLimit))
             }
         }
     }
 
     func loadDemo() {
-        let wasPro = state.isPro
+        let wasSubscribed = state.subscribed
         update(rescheduleReminders: true) { s in
             s = DemoData.make()
-            s.isPro = wasPro
+            s.subscribed = wasSubscribed
         }
     }
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pro: "What do I need on the final?" — the single most-Googled grade question.
+/// "What do I need on the final?" — the single most-Googled grade question.
 struct GradeToolsView: View {
     @Environment(DueStore.self) private var store
     @State private var current: Double = 87

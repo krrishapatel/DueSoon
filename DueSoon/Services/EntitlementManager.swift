@@ -14,6 +14,7 @@ final class EntitlementManager {
     private var updatesTask: Task<Void, Never>?
 
     func start(store: DueStore) async {
+        if Pricing.everythingFree { return }
         if CommandLine.arguments.contains("-pro") { isPro = true; return }
         updatesTask = Task { [weak self] in
             for await update in Transaction.updates {
@@ -37,7 +38,7 @@ final class EntitlementManager {
             }
         }
         isPro = active
-        store.setPro(active)
+        store.setSubscribed(active)
     }
 
     func purchase(_ product: Product, store: DueStore) async -> Bool {

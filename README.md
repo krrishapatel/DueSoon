@@ -16,21 +16,16 @@ After editing `project.yml`, regenerate with `xcodegen generate`.
 
 Launch arguments (Product → Scheme → Edit Scheme → Arguments; already listed, unchecked):
 - `-demo`: load a realistic sample semester
-- `-pro`: unlock Pro without purchasing
+- `-pro`: unlock Pro without purchasing (when tiers are on)
 - `-tab upnext|courses|grades|settings`: open on a tab (for screenshots)
 
 ## Test purchases (no developer account needed)
-`DueSoon.storekit` is attached to the Run scheme. Run from Xcode, then buy in the paywall; manage test transactions in Debug → StoreKit → Manage Transactions. (Purchases don't work when launched with `simctl`, only via Xcode Run.)
+`DueSoon.storekit` is attached to the Run scheme. Run from Xcode, set `Pricing.everythingFree` to `false`, then buy in the paywall; manage test transactions in Debug → StoreKit → Manage Transactions. (Purchases don't work when launched with `simctl`, only via Xcode Run.)
 
-## Free vs Pro
-| Free | Pro ($1.99/mo or $14.99/yr with a 1-week trial) |
-|---|---|
-| 1 feed, any LMS | Unlimited feeds |
-| 1 reminder per assignment | Stacked reminders |
-| Small + lock-screen widgets | Medium & large widgets |
-| | Final-grade calculator |
+## Pricing
+Every feature is free: unlimited feeds, stacked reminders, all widget sizes and the final-grade calculator.
 
-The lock-screen widget is free on purpose: it's what classmates see and ask about.
+The StoreKit subscription code is in place. Set `Pricing.everythingFree` to `false` in `Shared/Models.swift` to turn on the free and Pro tiers.
 
 ## Layout
 - `Shared/`: models, ICS parser, feed fetcher, App Group storage, theme (used by the app and the widget)
@@ -42,8 +37,7 @@ The lock-screen widget is free on purpose: it's what classmates see and ask abou
 ## To ship
 1. Apple Developer Program ($99/yr), then set your Team in Signing for both targets.
 2. Register the App Group `group.com.duesoon.shared` (or rename it in `SharedStorage.swift` and both entitlements files).
-3. Create the subscription group and `duesoon.pro.monthly` / `duesoon.pro.yearly` products in App Store Connect.
-4. Pick a final name (can't contain "Canvas"; that's Instructure's trademark), plus a privacy policy URL.
+3. Pick a final name (can't contain "Canvas"; that's Instructure's trademark), plus a privacy policy URL.
 
 ## v2 ideas
 Grade/announcement alerts via an optional Canvas access token (checked on-device), Live Activity countdown, study-block scheduling into Apple Calendar, share-a-deadline links for group projects.

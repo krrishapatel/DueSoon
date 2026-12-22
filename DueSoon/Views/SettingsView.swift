@@ -57,7 +57,8 @@ struct SettingsView: View {
                         }
                     }
                 } header: { Text("Calendar feeds") } footer: {
-                    Text("Free includes one feed. Pro adds more (a second school, a TA calendar, a club calendar).")
+                    Text(store.state.isPro ? "Add as many as you like: a second school, a TA calendar, a club calendar."
+                                            : "Free includes one feed. Pro adds more (a second school, a TA calendar, a club calendar).")
                 }
 
                 Section {
@@ -91,10 +92,12 @@ struct SettingsView: View {
                                             : "Pro lets you stack reminders, e.g. 2 days before + morning of + 3 hours before.")
                 }
 
-                Section("Subscription") {
-                    Button("Restore purchases") { Task { await entitlements.restore(store: store) } }
-                    if store.state.isPro {
-                        Link("Manage subscription", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                if !Pricing.everythingFree {
+                    Section("Subscription") {
+                        Button("Restore purchases") { Task { await entitlements.restore(store: store) } }
+                        if store.state.isPro {
+                            Link("Manage subscription", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                        }
                     }
                 }
 

@@ -7,13 +7,33 @@ struct OnboardingView: View {
     var body: some View {
         ZStack {
             Palette.brandGradient.ignoresSafeArea()
-            TabView(selection: $page) {
-                hero.tag(0)
-                ConnectFeedPage { page = 2 }.tag(1)
-                notifications.tag(2)
+            // Only the buttons change the page, so `page` always matches what is on screen.
+            Group {
+                switch page {
+                case 0: hero
+                case 1: ConnectFeedPage { withAnimation { page = 2 } }
+                default: notifications
+                }
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
+            .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
+            pageDots
         }
+    }
+
+    private var pageDots: some View {
+        VStack {
+            Spacer()
+            HStack(spacing: 10) {
+                ForEach(0..<3, id: \.self) { i in
+                    Circle().fill(.white.opacity(i == page ? 1 : 0.4)).frame(width: 7, height: 7)
+                }
+            }
+            .padding(.bottom, 20)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Step \(page + 1) of 3")
+        }
+        .ignoresSafeArea(.keyboard)   // stay behind the keyboard instead of riding on top of it
+        .allowsHitTesting(false)
     }
 
     private var hero: some View {
@@ -84,6 +104,7 @@ struct ConnectFeedPage: View {
     @State private var lms: LMS = .canvas
     @State private var loading = false
     @State private var error: String?
+    @FocusState private var linkFocused: Bool
 
     var body: some View {
         ScrollView {
@@ -116,6 +137,8 @@ struct ConnectFeedPage: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
+                        .focused($linkFocused)
+                        .submitLabel(.done)
                     Button {
                         if let s = UIPasteboard.general.string { link = s }
                     } label: { Image(systemName: "doc.on.clipboard") }
@@ -159,9 +182,13 @@ struct ConnectFeedPage: View {
             }
             .padding(.horizontal, 24)
         }
+        .scrollDismissesKeyboard(.interactively)
+        // The page is always drawn on the brand gradient with a white text field, so keep dark text in dark mode.
+        .environment(\.colorScheme, .light)
     }
 
     private func connect() async {
+        linkFocused = false
         loading = true; error = nil
         defer { loading = false }
         do {

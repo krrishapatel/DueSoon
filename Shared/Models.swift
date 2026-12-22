@@ -29,6 +29,12 @@ struct CourseSettings: Codable, Hashable {
     var hidden: Bool = false    // not shown at all
 }
 
+/// Launch pricing. While this is true every feature is unlocked and the paywall is hidden.
+/// Set it to false to bring back the free and Pro tiers.
+enum Pricing {
+    static let everythingFree = true
+}
+
 /// Everything the app persists. Also read by the widget via the shared App Group container.
 struct AppState: Codable {
     var feeds: [Feed] = []
@@ -37,7 +43,7 @@ struct AppState: Codable {
     var courses: [String: CourseSettings] = [:]
     var reminderOffsets: [Int] = [1440]     // minutes before due
     var lastRefresh: Date?
-    var isPro: Bool = false
+    var subscribed: Bool = false
     var onboarded: Bool = false
     var showEvents: Bool = true
 
@@ -52,12 +58,14 @@ struct AppState: Codable {
         courses = try c.decodeIfPresent([String: CourseSettings].self, forKey: .courses) ?? [:]
         reminderOffsets = try c.decodeIfPresent([Int].self, forKey: .reminderOffsets) ?? [1440]
         lastRefresh = try c.decodeIfPresent(Date.self, forKey: .lastRefresh)
-        isPro = try c.decodeIfPresent(Bool.self, forKey: .isPro) ?? false
+        subscribed = try c.decodeIfPresent(Bool.self, forKey: .subscribed) ?? false
         onboarded = try c.decodeIfPresent(Bool.self, forKey: .onboarded) ?? false
         showEvents = try c.decodeIfPresent(Bool.self, forKey: .showEvents) ?? true
     }
 
     // MARK: Derived
+
+    var isPro: Bool { Pricing.everythingFree || subscribed }
 
     func settings(for course: String) -> CourseSettings {
         courses[course] ?? CourseSettings(colorIndex: course.unicodeScalars.reduce(0) { $0 &+ Int($1.value) } % Palette.count)

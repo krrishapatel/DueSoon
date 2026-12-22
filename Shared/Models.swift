@@ -24,6 +24,16 @@ struct DueItem: Codable, Identifiable, Hashable {
     var isExam: Bool {
         title.range(of: #"\b(exam|midterm|quiz|test|final)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
+
+    /// Assignments get reminders, and so do exams posted as calendar events.
+    var getsReminders: Bool { kind == .assignment || isExam }
+
+    /// The time reminders count back from. An exam posted without a time would otherwise
+    /// count back from 11:59 PM, so it uses 9 AM on the day.
+    var reminderAnchor: Date {
+        guard kind == .event, isAllDay else { return due }
+        return Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: due) ?? due
+    }
 }
 
 /// Per-course customization the student controls.

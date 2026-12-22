@@ -88,7 +88,7 @@ struct SettingsView: View {
                     Toggle("Show other calendar events (exams always show)", isOn: Binding(
                         get: { store.state.showEvents }, set: { v in store.update { $0.showEvents = v } }))
                 } header: { Text("Reminders") } footer: {
-                    Text(store.state.isPro ? "Up to 60 reminders are scheduled at a time — the soonest first."
+                    Text(store.state.isPro ? "You'll be reminded about assignments and exams. Up to 60 reminders are scheduled at a time — the soonest first."
                                             : "Pro lets you stack reminders, e.g. 2 days before + morning of + 3 hours before.")
                 }
 

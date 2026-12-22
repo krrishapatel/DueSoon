@@ -18,10 +18,10 @@ enum NotificationScheduler {
 
         let now = Date()
         var pending: [(Date, DueItem, Int)] = []
-        for item in state.visibleItems(now: now) where item.kind == .assignment && item.due > now {
+        for item in state.visibleItems(now: now) where item.getsReminders && item.due > now {
             guard !state.settings(for: item.course).muted else { continue }
             for offset in state.reminderOffsets {
-                let fire = item.due.addingTimeInterval(TimeInterval(-offset * 60))
+                let fire = item.reminderAnchor.addingTimeInterval(TimeInterval(-offset * 60))
                 if fire > now { pending.append((fire, item, offset)) }
             }
         }
@@ -30,7 +30,9 @@ enum NotificationScheduler {
         for (fire, item, offset) in pending.prefix(maxPending) {
             let content = UNMutableNotificationContent()
             content.title = "\(state.displayName(for: item.course)): \(item.title)"
-            content.body = "Due \(DueFormat.dueLabel(item.due, allDay: item.isAllDay)) — \(label(for: offset)) left."
+            // Worded for when the reminder arrives, not for when it was scheduled.
+            let when = DueFormat.dueLabel(item.due, allDay: item.isAllDay, now: fire)
+            content.body = item.kind == .assignment ? "Due \(when) — \(label(for: offset)) left." : "Coming up: \(when)."
             content.sound = .default
             content.threadIdentifier = item.course
             content.userInfo = ["itemID": item.id]

@@ -41,10 +41,10 @@ enum DueFormat {
     static func dueLabel(_ date: Date, allDay: Bool = false, now: Date = .now) -> String {
         let cal = Calendar.current
         let time = allDay ? "" : " " + date.formatted(date: .omitted, time: .shortened)
-        if cal.isDateInToday(date) { return "Today" + time }
-        if cal.isDateInTomorrow(date) { return "Tomorrow" + time }
-        if cal.isDateInYesterday(date) { return "Yesterday" + time }
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: date)).day ?? 0
+        if days == 0 { return "Today" + time }
+        if days == 1 { return "Tomorrow" + time }
+        if days == -1 { return "Yesterday" + time }
         if days > 0 && days < 7 { return date.formatted(.dateTime.weekday(.abbreviated)) + time }
         return date.formatted(.dateTime.month(.abbreviated).day()) + time
     }

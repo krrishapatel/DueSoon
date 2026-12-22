@@ -85,7 +85,7 @@ struct SettingsView: View {
                     } label: {
                         Label(store.state.isPro ? "Add reminder" : "Change reminder", systemImage: "bell.badge")
                     }
-                    Toggle("Show class events (not just assignments)", isOn: Binding(
+                    Toggle("Show other calendar events (exams always show)", isOn: Binding(
                         get: { store.state.showEvents }, set: { v in store.update { $0.showEvents = v } }))
                 } header: { Text("Reminders") } footer: {
                     Text(store.state.isPro ? "Up to 60 reminders are scheduled at a time — the soonest first."

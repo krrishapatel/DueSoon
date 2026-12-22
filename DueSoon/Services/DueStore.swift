@@ -114,7 +114,7 @@ final class DueStore {
     // MARK: Courses
 
     var courseKeys: [String] {
-        Set(state.items.map(\.course)).sorted { state.displayName(for: $0) < state.displayName(for: $1) }
+        Set(state.items.filter(state.shows).map(\.course)).sorted { state.displayName(for: $0) < state.displayName(for: $1) }
     }
 
     func setCourse(_ key: String, _ change: (inout CourseSettings) -> Void) {

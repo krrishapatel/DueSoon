@@ -41,7 +41,7 @@ struct CourseDetailView: View {
 
     var body: some View {
         let s = store.state.settings(for: key)
-        let items = store.state.items.filter { $0.course == key }.sorted { $0.due < $1.due }
+        let items = store.state.items.filter { $0.course == key && store.state.shows($0) }.sorted { $0.due < $1.due }
         List {
             Section("Name") {
                 TextField(CourseNames.prettify(key), text: $name)

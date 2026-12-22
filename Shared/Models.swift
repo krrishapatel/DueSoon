@@ -19,6 +19,11 @@ struct DueItem: Codable, Identifiable, Hashable {
     var isAllDay: Bool
     var link: String?
     var kind: Kind
+
+    /// Instructors sometimes post exams as plain calendar events, so those are always shown.
+    var isExam: Bool {
+        title.range(of: #"\b(exam|midterm|quiz|test|final)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
 }
 
 /// Per-course customization the student controls.
@@ -45,7 +50,7 @@ struct AppState: Codable {
     var lastRefresh: Date?
     var subscribed: Bool = false
     var onboarded: Bool = false
-    var showEvents: Bool = true
+    var showEvents: Bool = false
 
     init() {}
 
@@ -60,7 +65,7 @@ struct AppState: Codable {
         lastRefresh = try c.decodeIfPresent(Date.self, forKey: .lastRefresh)
         subscribed = try c.decodeIfPresent(Bool.self, forKey: .subscribed) ?? false
         onboarded = try c.decodeIfPresent(Bool.self, forKey: .onboarded) ?? false
-        showEvents = try c.decodeIfPresent(Bool.self, forKey: .showEvents) ?? true
+        showEvents = try c.decodeIfPresent(Bool.self, forKey: .showEvents) ?? false
     }
 
     // MARK: Derived
@@ -76,13 +81,18 @@ struct AppState: Codable {
         return CourseNames.prettify(course)
     }
 
+    /// Assignments and exams always count; other events only when the student turns them on.
+    func shows(_ item: DueItem) -> Bool {
+        showEvents || item.kind == .assignment || item.isExam
+    }
+
     /// Items to show: not done, not hidden, events filtered per setting, sorted by due date.
     func visibleItems(includeDone: Bool = false, now: Date = .now) -> [DueItem] {
         let cutoff = now.addingTimeInterval(-7 * 86400)
         return items
             .filter { includeDone || !done.contains($0.id) }
             .filter { !settings(for: $0.course).hidden }
-            .filter { showEvents || $0.kind == .assignment }
+            .filter(shows)
             .filter { $0.due >= cutoff }
             .sorted { $0.due < $1.due }
     }
@@ -104,8 +114,10 @@ struct AppState: Codable {
 }
 
 enum CourseNames {
-    /// "CIS-1210-001 202630" → "CIS 1210"; leaves human-readable names alone.
+    /// "CIS-1210-001 202630" → "CIS 1210", "BAN_CIS-4000-001 202630" → "CIS 4000";
+    /// leaves human-readable names alone.
     static func prettify(_ raw: String) -> String {
+        let raw = raw.replacingOccurrences(of: #"^[A-Z]{2,4}_(?=[A-Z]{2,5}[\s\-_]?\d{3})"#, with: "", options: .regularExpression)
         let pattern = #"^([A-Z]{2,5})[\s\-_]?(\d{3,4})"#
         if let r = raw.range(of: pattern, options: .regularExpression) {
             let match = String(raw[r])

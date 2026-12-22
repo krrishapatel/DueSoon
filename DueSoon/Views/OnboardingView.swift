@@ -139,9 +139,11 @@ struct ConnectFeedPage: View {
                         .keyboardType(.URL)
                         .focused($linkFocused)
                         .submitLabel(.done)
-                    Button {
-                        if let s = UIPasteboard.general.string { link = s }
-                    } label: { Image(systemName: "doc.on.clipboard") }
+                    // The system paste button reads the clipboard without a permission prompt.
+                    PasteButton(supportedContentTypes: [.url, .plainText]) { paste($0) }
+                        .labelStyle(.iconOnly)
+                        .buttonBorderShape(.capsule)
+                        .tint(Palette.brand)
                 }
                 .padding()
                 .background(.white, in: RoundedRectangle(cornerRadius: 14))
@@ -185,6 +187,21 @@ struct ConnectFeedPage: View {
         .scrollDismissesKeyboard(.interactively)
         // The page is always drawn on the brand gradient with a white text field, so keep dark text in dark mode.
         .environment(\.colorScheme, .light)
+    }
+
+    private func paste(_ providers: [NSItemProvider]) {
+        guard let provider = providers.first else { return }
+        if provider.canLoadObject(ofClass: URL.self) {
+            _ = provider.loadObject(ofClass: URL.self) { url, _ in
+                guard let url else { return }
+                Task { @MainActor in link = url.absoluteString }
+            }
+        } else {
+            _ = provider.loadObject(ofClass: String.self) { text, _ in
+                guard let text else { return }
+                Task { @MainActor in link = text }
+            }
+        }
     }
 
     private func connect() async {

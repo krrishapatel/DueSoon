@@ -1,6 +1,8 @@
 # DueSoon
 
-Every deadline, zero typing. Students paste one calendar-feed link from Canvas, Blackboard, Moodle or Brightspace; DueSoon pulls in every assignment, reminds them before it's due, and puts the next deadline on the home and lock screen.
+**Every class deadline from one link.**
+
+Students paste one calendar-feed link from Canvas, Blackboard, Moodle or Brightspace; DueSoon pulls in every assignment, reminds them before it's due, and puts the next deadline on the home and lock screen.
 
 No school login: it uses the LMS's public calendar feed (.ics), so it works at any school without admin approval.
 

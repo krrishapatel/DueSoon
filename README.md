@@ -4,6 +4,12 @@ Every deadline, zero typing. Students paste one calendar-feed link from Canvas, 
 
 No school login: it uses the LMS's public calendar feed (.ics), so it works at any school without admin approval.
 
+<p>
+  <img src="screenshots/upnext.png" width="240" alt="Up Next: the next deadline with a countdown">
+  <img src="screenshots/courses.png" width="240" alt="Courses with their next due dates">
+  <img src="screenshots/grades.png" width="240" alt="Final grade calculator">
+</p>
+
 ## Run it
 ```bash
 open DueSoon.xcodeproj        # then pick an iPhone simulator and press Run
